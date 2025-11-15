@@ -5,14 +5,18 @@ import java.util.Arrays;
 public class GameState {
 
     private final Cell[] cells;
+    private final Player player;
 
-    private GameState(Cell[] cells) {
+    private GameState(Cell[] cells, Player player) {
         this.cells = cells;
+        this.player = player;
     }
 
     public static GameState forGame(Game game) {
         Cell[] cells = getCells(game);
-        return new GameState(cells);
+        Player player = game.getPlayer();
+
+        return new GameState(cells, player);
     }
 
     public Cell[] getCells() {
@@ -26,8 +30,11 @@ public class GameState {
     @Override
     public String toString() {
         return """
-                { "cells": %s}
-                """.formatted(Arrays.toString(this.cells));
+                {
+                    "cells": %s,
+                    "player": "%s"
+                }
+                """.formatted(Arrays.toString(this.cells), this.player.toString().equals("PLAYER0") ? "X" : "O");
     }
 
     private static Cell[] getCells(Game game) {

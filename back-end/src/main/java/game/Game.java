@@ -51,6 +51,12 @@ public class Game {
         return new Game(this.board.updateCell(x, y, this.player), nextPlayer, newHistory);
     }
 
+    public Game undo() {
+        // BG: Return the previous game state from history
+        if(this.history.size() == 0) return this;
+        return this.history.get(this.history.size() - 1);
+    }
+
     public Player getWinner() {
         for (int row = 0; row < 3; row++)
             if (board.getCell(row, 0) != null && board.getCell(row, 0) == board.getCell(row, 1)
@@ -67,5 +73,18 @@ public class Game {
                 && board.getCell(1, 1) == board.getCell(2, 0))
             return board.getCell(1, 1);
         return null;
+    }
+
+    public boolean checkEndGame() {
+        // BG: Check all cells to see if at least one is empty
+        for(int i = 0; i < 3; i++) {
+            for(int j = 0; j < 3; j++) {
+                if(board.getCell(i, j) == null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }

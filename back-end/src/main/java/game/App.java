@@ -38,10 +38,32 @@ public class App extends NanoHTTPD {
         } else if (uri.equals("/play")) {
             // e.g., /play?x=1&y=1
             this.game = this.game.play(Integer.parseInt(params.get("x")), Integer.parseInt(params.get("y")));
+        } else if (uri.equals("/undo")) {
+            this.game = this.game.undo();
+        } else if (uri.equals("/getwinner")) {
+            Player winner = this.game.getWinner();
+            String winnerText = "No winner";
+            if (winner == Player.PLAYER0)
+                winnerText = "X";
+            else if (winner == Player.PLAYER1)
+                winnerText = "O";
+            else 
+                winnerText = "";
+            if (winnerText.isEmpty()) {
+                boolean endGame = this.game.checkEndGame();
+                if (endGame) {
+                    winnerText = "Draw";
+                }
+            }
+            return newFixedLengthResponse(winnerText);
         }
+
         // Extract the view-specific data from the game and apply it to the template.
         GameState gameplay = GameState.forGame(this.game);
-        return newFixedLengthResponse(gameplay.toString());
+        String gameStateJson = gameplay.toString();
+
+        System.out.println("Request URI: " + uri);
+        return newFixedLengthResponse(gameStateJson);
     }
 
     public static class Test {
