@@ -34,7 +34,25 @@ class App extends React.Component<Props, GameState> {
     /**
      * state has type GameState as specified in the class inheritance.
      */
-    this.state = { cells: [] }
+    this.state = { cells: [], player: "", winner: "" };
+  }
+
+  private async updateGameState(response: Response) {
+    const json = await response.json();
+    const winnerCheck = await fetch('/getwinner');
+    const winner = await winnerCheck.text();
+    this.setState({ cells: json['cells'], player: json['player'], winner });
+  }
+
+  private getInstructionsString() {
+    const winner = this.state.winner;
+    if (winner === "") {
+      return "Current Player: " + this.state.player;
+    } else if (winner === "draw") {
+      return "Draw";
+    } else {
+      return `Winner: ${winner}`;
+    }
   }
 
   /**
@@ -44,8 +62,12 @@ class App extends React.Component<Props, GameState> {
    */
   newGame = async () => {
     const response = await fetch('/newgame');
-    const json = await response.json();
-    this.setState({ cells: json['cells'] });
+    this.updateGameState(response);
+  }
+
+  undo = async () => {
+    const response = await fetch('/undo');
+    this.updateGameState(response);
   }
 
   /**
@@ -59,9 +81,11 @@ class App extends React.Component<Props, GameState> {
     return async (e) => {
       // prevent the default behavior on clicking a link; otherwise, it will jump to a new page.
       e.preventDefault();
+
+      if(this.state.winner) return;
+
       const response = await fetch(`/play?x=${x}&y=${y}`)
-      const json = await response.json();
-      this.setState({ cells: json['cells'] });
+      this.updateGameState(response);
     }
   }
 
@@ -121,7 +145,10 @@ class App extends React.Component<Props, GameState> {
         <div id="bottombar">
           <button onClick={/* get the function, not call the function */this.newGame}>New Game</button>
           {/* Exercise: implement Undo function */}
-          <button>Undo</button>
+          <button onClick={this.undo} disabled={this.state.winner !== ""}>Undo</button>
+        </div>
+        <div id="instructions" className={`instructions ${this.state.winner ? "winner" : ""}` }>
+          {this.getInstructionsString()}
         </div>
       </div>
     );

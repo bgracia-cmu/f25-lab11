@@ -1,5 +1,7 @@
 interface GameState {
   cells: Cell[];
+  player: 'X' | 'O' | '';
+  winner: string;
 }
 
 interface Cell {

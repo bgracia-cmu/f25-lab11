@@ -1,12 +1,12 @@
 #board {
   display: grid;
   grid-template-columns: auto auto auto;
-  background-color: #2196F3;
+  background-color: grey;
   padding: 10px
 }
 
 .cell {
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: whitesmoke;
   border: 1px solid rgba(0, 0, 0, 0.8);
   padding: 20px;
   font-size: 30px;
@@ -27,6 +27,12 @@
   border: 1px solid black;
 }
 
+#instructions.winner {
+  background-color: green;
+  font-weight: bold;
+  font-size: 1.5em;
+}
+
 #bottombar button {
   width: 50%;
   /* height: 100%; */
@@ -44,4 +50,4 @@ body {
   padding: 0;
 }
 
-.playable { background-color: red;}
+.playable { background-color: grey;}
